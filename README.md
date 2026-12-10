@@ -80,6 +80,56 @@ One honest observation about year two. The most common failure after the first y
 
 The failure modes arrive with predictable shapes. **The board asks why so many cells are not green.** You notice in the first presentation of the validation ledger. Wrong recovery: launch a push to flip cells to covered before the next review -- the green rot accelerates under exactly this pressure. Right recovery: present the untested fraction as the work plan it is ("25 techniques unvalidated, here is the quarterly testing schedule that closes them") and let the color accumulate honestly; a map that went green in one quarter under pressure is a map nobody should believe in two. **The purple-team day produces all detections, zero misses.** You notice when the ledger stops moving. Wrong recovery: conclude the program works. Right recovery: distrust the instrument -- either the tests hit only pre-validated techniques, or the pass criteria are looser than the alert pipeline deserves; tighten the exit criteria (severity, queue time, correct rule ID) until misses are possible again, because a test that cannot fail is a demo. **A change window disables half the detection rules and the map does not hear about it.** Wrong recovery: add the map to the change-review checklist and hope. Right recovery: automate the rule-export diff on a schedule -- the diff catches the event within a day without depending on anyone's memory, and memory is exactly what failed. **The person who challenged the cells leaves.** Wrong recovery: assign map maintenance to whoever has capacity. Right recovery: rotate the challenger role across the senior team on a calendar, because the challenge is a skill the organization needs distributed, not a favor one person was doing. The common thread: every failure here hides behind a stable-looking artifact, and the recovery is always to re-expose the map to something that can contradict it -- a test, a diff, a skeptic.
 
+## The dialectic: the strongest mapping program, argued honestly
+
+The strongest version of this program I have seen: a scoped map of sixty to eighty subcategories at evidence depth; every detection cell backed by a purple-team validation record with entry and exit criteria; an automated rule-export diff running daily; incidents and audit findings flipping cells the same week; a challenger role rotated across senior operators; leadership briefed on the miss-closure trend, not the color distribution. Run against a real adversary, that program is genuinely hard to defeat: the map cannot drift silently, vendor checkmarks never earn colors without a test, and the coverage claims that survive are the ones a red team failed to slip past. I have lost arguments against programs built this carefully. The bypass evolution runs against what no map can see. First, the unseen technique set: the map validates the techniques the organization chose to test, and selection is a judgment an attacker does not honor -- the techniques absent from the threat-model list are unvalidated by definition. Second, the layer beneath the controls: the map validates SIEM rules, but the log source itself -- EDR agent version, firewall export schedule, cloud trail configuration -- sits below every cell, and its silent failure greens nothing because it was never a cell. Third, the social bypass: a program whose operators know the purple-day schedule learns which behaviors are safe during which weeks. Where the defense genuinely holds: it converts unknown gaps into known, owned, scheduled gaps, which is most of the distance between a program and a filing exercise. What it cannot do is validate what nobody thought to test, and the honest map says so in its scope statement.
+
+## End-to-end trace: one technique, from attack to map cell
+
+One artifact: a single Kerberoasting request, T1558.003, against the lab SPN "svc-lab-roast".
+
+1. Design. The runbook names the technique, the test account, the pass criteria: SIEM alert fired, severity high, queued within 15 minutes. Transition: an ATT&CK ID becomes an executable claim.
+2. Execution. GetUserSPNs.py requests the service ticket; the DC issues an etype 23 TGS. Transition: the technique exists in the environment's telemetry for one moment.
+3. Detection path. The 4769 event with RC4 encryption lands in the SIEM; the Kerberoast rule matches the downgrade condition. Transition: a log line becomes a detection decision.
+4. Verdict. The alert fires at 14:07, queued at 14:12. Transition: the pass criteria are met -- the cell has earned its color.
+5. Ledger update. The purple log, alert reference, and timestamp attach to the DE.CM-03 cell with a validation date. Transition: an event becomes a map claim with evidence.
+6. Decay clock starts. The rule's data source, the DC's audit policy, and the analyst queue are now load-bearing for that cell, and none will announce their own failure. Transition: a validated cell begins rotating toward green rot.
+
+Steps 3 and 6 are where the cell will actually die, and neither appears in any framework document.
+
+## Actor tiers: three budgets, one framework map
+
+Script kiddie: imports the vendor's ATT&CK coverage matrix, colors everything, presents a fully green map. The artifact looks perfect and tests nothing -- this tier is why complete maps deserve more skepticism than sparse ones.
+
+Organized intrusion set: reads the map if they can get it -- a GRC share is rarely hardened like a crown-jewel store -- and selects techniques from the untested and tested-and-missed rows. The tell is the later incident that uses exactly the technique your own ledger marked as missed.
+
+Advanced / resourced actor: assumes the map exists and avoids its validated rows, living in the technique space the threat-model list never covered -- living-off-the-land variants, trusted-binary abuse, supply-chain entry. That tier is the argument for a scope statement that names what the map does not cover.
+
+## Detection engineering: one rule, honest false positives
+
+```yaml
+title: Detection rule disabled outside change window
+id: 5f3a9c21-7b64-4e08-a2d9-14e6b8c05d73
+status: experimental
+logsource:
+  category: webserver
+  product: siem_api
+detection:
+  selection_action:
+    http.method: 'PUT'
+    url.path|contains: '/api/rules/'
+  selection_state:
+    http.request_body|contains: 'enabled: false'
+  condition: selection_action and selection_state
+tags:
+  - attack.t1562.001
+```
+
+False-positive budget: legitimate emergency disables during incidents -- a few per quarter, each of which should be a documented exception anyway. I accept it because the rule watches the map's own load-bearing layer, and trusting the change process to notify the map owner is the exact memory failure the diff exists to catch. When a disable is legitimate, the alert becomes the exception's audit trail.
+
+## What I would hunt next
+
+Validation for the non-detection cells: purple days test DE.CM rows, but what tests a PR.AA review cell besides an audit? I want an operational probe that exercises the entitlement-review pipeline end to end with a canary account. Map-integrity telemetry: who watches the GRC system that holds the map -- its exports and edit logs are nobody's detection content today. Threat-model selection bias: an annual review of the technique list itself, asking what the industry saw attacked last year that the list still omits. And cross-organization mapping: your green cells depend on a supplier's unmeasured ones, and that is where I would build next.
 A framework mapping is not done when every cell is filled -- it is done when testing it can produce results you did not expect, and there is a standing process that lets it say so out loud.
 
 ---
