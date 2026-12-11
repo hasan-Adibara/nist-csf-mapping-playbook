@@ -1,0 +1,27 @@
+# Lab for nist-csf-mapping-playbook: a purple-team day that attacks the
+# mapping itself -- every technique mapped in the ledger gets performed,
+# and the ledger has to survive the contact.
+#
+# One-shot (from this directory):
+#   docker compose up -d          # wazuh (detections) + atomic (tests) + log
+#   # run the mapped techniques inside the LAB container only:
+#   docker compose exec atomic sh -c "invoke-atomicredteam T1558.003"
+#   docker compose exec atomic sh -c "invoke-atomicredteam T1046"
+#   # export what the detections actually did:
+#   docker compose exec wazuh sh -c "cat /var/ossec/logs/alerts/alerts.json" > alerts.json
+#   # update the ledger from the purple-day records, then read the rot report:
+#   python3 ../v5-poc/nist-csf-mapping-playbook-poc.py ledger.json
+#
+# services:
+#   wazuh:
+#     image: wazuh/wazuh-manager:4.7        # the detection cells' evidence source
+#     ports: ["1514:1514", "55000:55000"]
+#   atomic:
+#     image: ghcr.io/redcanaryco/atomicredteam:latest   # LAB CONTAINER ONLY
+#
+# ledger.json is the map: csf id, kind, evidence artifact, validation
+# state, technique, last-validated date. Expected: the Kerberoasting test
+# flips PR.AA-05 to tested-and-missed (no rule covers it), DE.CM-01 fires,
+# and the rot report converts the misses into the quarterly backlog. The
+# rule-export diff (grep the wazuh ruleset against the ledger weekly) is
+# the automated green-rot alarm the playbook asks for.
