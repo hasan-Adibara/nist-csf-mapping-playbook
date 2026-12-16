@@ -153,13 +153,13 @@ Point it at the real ledger and the miss list is the quarterly backlog, not a co
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
 
-## The senior layer
+## Taking it further
 
 ### Where it breaks at scale
 Framework cross-mapping is a translation exercise; the senior surface is *mapping as a decision-forcing function* — the CSF column that matters is not the one you have but the one the mapping exposes as empty, and the senior artifact is the gap list sequenced by the threat model, not alphabetically by control family. At scale the mapping's value is the conversation it forces between engineering reality and governance language, and the senior role is translator who refuses to let either side win by vagueness.
 
-### The advanced variant
+### The harder version
 Two disciplines past the mapping: *the evidence-anchored implementation tier* (each "partially implemented" claim backed by the specific test or audit that demonstrated it — tier scores without evidence are aspiration levels), and *the regulator-audience translation* (the same gap list rendered in the vocabulary each audience — board, regulator, engineering — actually acts on; the senior deliverable is one truth, three languages). The advanced validation is a control-attribution drill: pick three incidents from the client's history and trace which CSF function should have intervened, and why it did not.
 
-### The hand-off
+### The neighboring repos
 The control-domain specifics live in the technical repos; the scoring method underneath pairs with `risk-assessment-method-notes`; the ISMS implementation frame is `iso27001-implementation-notes`; the telco-sector overlay is `telco-security-notes`.
